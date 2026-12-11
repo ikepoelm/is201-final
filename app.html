@@ -66,10 +66,10 @@
   </form>
   <div class="grid">
     <section class="panel">
-      <h2>Rider-weight comparison</h2>
+      <h2 id="comparison-heading" tabindex="-1">Rider-weight comparison</h2>
       <div id="comparison" aria-live="polite">
         <ul id="results"></ul>
-        <p id="tradeoff"></p>
+        <p id="tradeoff">Select Compare boards to see which rider-weight ranges include your weight.</p>
       </div>
       <p>Check boot clearance with your actual boots and mounted bindings before choosing a board. <a href="https://www.burton.com/en-us/blogs/the-burton-blog/snowboard-buying-guide">Board sizing reference</a></p>
     </section>
@@ -88,6 +88,7 @@
 const form = document.querySelector('#planner');
 const results = document.querySelector('#results');
 const tradeoff = document.querySelector('#tradeoff');
+const comparisonHeading = document.querySelector('#comparison-heading');
 const presets = {
   all: { front: 15, rear: -9, note: 'A modest duck stance for riding a mix of terrain.' },
   park: { front: 15, rear: -15, note: 'Symmetric angles for riding in either direction.' },
@@ -127,7 +128,7 @@ function compareBoards() {
     results.replaceChildren();
     tradeoff.textContent = 'Correct the weight ranges to compare the boards.';
     form.reportValidity();
-    return;
+    return false;
   }
 
   const fittingBoards = boards.filter(board => weight >= board.minimum && weight <= board.maximum);
@@ -150,6 +151,7 @@ function compareBoards() {
   } else {
     tradeoff.textContent = 'Both match your weight. Within the same model, the shorter size generally turns more easily and the longer size generally feels steadier at speed.';
   }
+  return true;
 }
 
 form.addEventListener('input', () => {
@@ -159,10 +161,9 @@ form.addEventListener('input', () => {
 form.elements.style.addEventListener('change', previewStance);
 form.addEventListener('submit', event => {
   event.preventDefault();
-  compareBoards();
+  if (compareBoards()) comparisonHeading.focus();
 });
 previewStance();
-compareBoards();
 </script>
 </body>
 </html>
