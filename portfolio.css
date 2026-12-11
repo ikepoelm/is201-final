@@ -1,0 +1,14 @@
+body { background: #f7f8f4; color: #172a26; }
+.container { max-width: 1080px; }
+nav a { color: #225749; text-underline-offset: .25em; }
+.wordmark { font-weight: 700; text-decoration: none; }
+.intro { background: #163831; color: #fff; }
+.intro h1 { font-family: Georgia, serif; font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -.055em; }
+.location { color: #b8e2cf; font-weight: 600; }
+h2 { font-family: Georgia, serif; padding-bottom: .75rem; border-bottom: 1px solid #cdd8d2; }
+h3 { font-size: 1.13rem; font-weight: 700; }
+article { margin-top: 1.25rem; }
+article p { margin-bottom: .6rem; }
+.dates, footer { color: #465c54; }
+.skills { padding-left: 1.2rem; }
+.skills li { margin: .45rem 0; }

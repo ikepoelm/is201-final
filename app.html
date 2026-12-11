@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup Planner | First Chair</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eaf2f7; color: #182f40; font: 1rem/1.5 system-ui, sans-serif; }
+  main { width: min(62rem, 92%); margin: 2rem auto; }
+  a { color: #14547c; text-underline-offset: .2em; }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.1; }
+  h1 { font-size: clamp(2.8rem, 8vw, 5rem); margin: 1rem 0 .5rem; letter-spacing: -.05em; }
+  .intro { max-width: 62ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  .panel { background: white; padding: 1.2rem; border-radius: .75rem; margin: 1rem 0; }
+  fieldset { min-width: 0; border: 1px solid #bacdda; border-radius: .5rem; padding: 1rem; }
+  legend, label { font-weight: 700; }
+  label { display: block; margin-bottom: .75rem; }
+  input, select, button { font: inherit; }
+  input, select { display: block; width: 100%; padding: .55rem; margin-top: .2rem; border: 1px solid #688498; border-radius: .3rem; color: inherit; background: white; }
+  button { background: #164f6d; color: white; border: 0; border-radius: .35rem; padding: .65rem 1rem; margin-top: 1rem; cursor: pointer; }
+  .range { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+  .board { display: flex; align-items: center; justify-content: space-evenly; gap: 1rem; background: #c9e4ef; border: 3px solid #295978; border-radius: 3rem; min-height: 7rem; padding: .75rem; }
+  .binding { display: grid; place-items: center; border-radius: 1.4rem; width: 3rem; height: 4.6rem; background: #14354a; color: white; font-weight: 700; }
+  .nose { font-weight: 700; }
+  #comparison li { margin-bottom: .55rem; }
+</style>
+</head>
+<body>
+<main>
+  <a href="scratch.html">← First Chair guide</a>
+  <h1>Snowboard setup planner</h1>
+  <p class="intro">Compare two board sizes against their published rider-weight ranges, then preview a stance to try.</p>
+  <form class="panel" id="planner">
+    <div class="grid">
+      <label>Rider weight (lb)<input name="weight" type="number" min="1" max="600" step="0.5" value="165" required></label>
+      <label>Riding style
+        <select name="style">
+          <option value="all">All-mountain</option>
+          <option value="park">Park and switch</option>
+          <option value="groomers">Directional groomers</option>
+        </select>
+      </label>
+    </div>
+    <p>The two listings below are examples. Replace their numbers with the ranges for the boards you’re considering.</p>
+    <div class="grid">
+      <fieldset>
+        <legend>Board A</legend>
+        <label>Length (cm)<input type="number" name="aLength" min="70" max="230" value="156" required></label>
+        <div class="range">
+          <label>Minimum (lb)<input type="number" name="aMin" min="1" max="600" value="120" required></label>
+          <label>Maximum (lb)<input type="number" name="aMax" min="1" max="600" value="170" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Board B</legend>
+        <label>Length (cm)<input type="number" name="bLength" min="70" max="230" value="160" required></label>
+        <div class="range">
+          <label>Minimum (lb)<input type="number" name="bMin" min="1" max="600" value="145" required></label>
+          <label>Maximum (lb)<input type="number" name="bMax" min="1" max="600" value="200" required></label>
+        </div>
+      </fieldset>
+    </div>
+    <button type="submit">Compare boards</button>
+  </form>
+  <div class="grid">
+    <section class="panel">
+      <h2>Rider-weight comparison</h2>
+      <div id="comparison" aria-live="polite">
+        <ul id="results"></ul>
+        <p id="tradeoff"></p>
+      </div>
+      <p>Check boot clearance with your actual boots and mounted bindings before choosing a board. <a href="https://www.burton.com/en-us/blogs/the-burton-blog/snowboard-buying-guide">Board sizing reference</a></p>
+    </section>
+    <section class="panel">
+      <h2>Stance preview</h2>
+      <div class="board" aria-hidden="true">
+        <span class="nose">Nose</span>
+        <span class="binding" id="front"></span>
+        <span class="binding" id="rear"></span>
+      </div>
+      <p id="angles" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<script>
+const form = document.querySelector('#planner');
+const results = document.querySelector('#results');
+const tradeoff = document.querySelector('#tradeoff');
+const presets = {
+  all: { front: 15, rear: -9, note: 'A modest duck stance for riding a mix of terrain.' },
+  park: { front: 15, rear: -15, note: 'Symmetric angles for riding in either direction.' },
+  groomers: { front: 18, rear: 0, note: 'A more directional starting point for groomed runs.' }
+};
+
+function previewStance() {
+  const { front, rear, note } = presets[form.elements.style.value];
+  for (const [position, degrees] of Object.entries({ front, rear })) {
+    const binding = document.querySelector('#' + position);
+    binding.style.transform = 'rotate(' + (-degrees) + 'deg)';
+    binding.textContent = (degrees > 0 ? '+' : '') + degrees + '°';
+  }
+  document.querySelector('#angles').textContent =
+    'Front +' + front + '° · Rear ' + rear + '°. ' + note;
+}
+
+function compareBoards() {
+  const inputs = form.elements;
+  const weight = inputs.weight.valueAsNumber;
+  const boards = ['a', 'b'].map(key => ({
+    name: 'Board ' + key.toUpperCase(),
+    length: inputs[key + 'Length'].valueAsNumber,
+    minimum: inputs[key + 'Min'].valueAsNumber,
+    maximum: inputs[key + 'Max'].valueAsNumber
+  }));
+
+  let validRanges = true;
+  for (const [index, board] of boards.entries()) {
+    const invalid = board.minimum > board.maximum;
+    inputs[index === 0 ? 'aMax' : 'bMax'].setCustomValidity(
+      invalid ? 'Enter a maximum weight at or above the minimum.' : ''
+    );
+    if (invalid) validRanges = false;
+  }
+  if (!validRanges) {
+    results.replaceChildren();
+    tradeoff.textContent = 'Correct the weight ranges to compare the boards.';
+    form.reportValidity();
+    return;
+  }
+
+  const fittingBoards = boards.filter(board => weight >= board.minimum && weight <= board.maximum);
+  const rows = boards.map(board => {
+    const row = document.createElement('li');
+    let status = 'Within range';
+    if (weight < board.minimum) status = 'Below range by ' + (board.minimum - weight) + ' lb';
+    if (weight > board.maximum) status = 'Above range by ' + (weight - board.maximum) + ' lb';
+    row.textContent = board.name + ' · ' + board.length + ' cm · ' + status;
+    return row;
+  });
+  results.replaceChildren(...rows);
+
+  if (fittingBoards.length === 0) {
+    tradeoff.textContent = 'Look for a size with a published range that includes your weight.';
+  } else if (fittingBoards.length === 1) {
+    tradeoff.textContent = fittingBoards[0].name + ' is the only weight match in this comparison.';
+  } else if (boards[0].length === boards[1].length) {
+    tradeoff.textContent = 'Both match your weight. Compare their shape, flex, and boot clearance.';
+  } else {
+    tradeoff.textContent = 'Both match your weight. Within the same model, the shorter size generally turns more easily and the longer size generally feels steadier at speed.';
+  }
+}
+
+form.addEventListener('input', () => {
+  form.elements.aMax.setCustomValidity('');
+  form.elements.bMax.setCustomValidity('');
+});
+form.elements.style.addEventListener('change', previewStance);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  compareBoards();
+});
+previewStance();
+compareBoards();
+</script>
+</body>
+</html>
